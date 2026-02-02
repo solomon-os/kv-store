@@ -1,6 +1,10 @@
 package hash_table
 
-import "errors"
+import (
+	"errors"
+	"hash/fnv"
+	"math"
+)
 
 type Entry struct {
 	key     string
@@ -70,7 +74,13 @@ func (h *HashTable) hash(key string) int {
 		sum = sum*31 + uint64(k)
 	}
 
-	return int(sum % uint64(h.capacity))
+	return int(math.Abs(float64(sum % uint64(h.capacity))))
+}
+
+func (h *HashTable) hashWithSize(key string, size uint) int {
+	hasher := fnv.New64a()
+	hasher.Write([]byte(key))
+	return int(hasher.Sum64() % uint64(size))
 }
 
 // findNextMatchingKey returns two values,
