@@ -4,6 +4,7 @@ import (
 	"errors"
 	"hash/fnv"
 	"math"
+	"sync"
 )
 
 type Entry struct {
@@ -16,6 +17,7 @@ type HashTable struct {
 	buckets  []*Entry
 	size     int
 	capacity int
+	sync.RWMutex
 }
 
 func New() *HashTable {
@@ -27,6 +29,8 @@ func New() *HashTable {
 }
 
 func (h *HashTable) Get(key string) (any, error) {
+	h.RLock()
+	defer h.RUnlock()
 	idx, _ := h.findNextMatchingKey(h.hash(key), key)
 
 	if idx == -1 {
@@ -37,6 +41,8 @@ func (h *HashTable) Get(key string) (any, error) {
 }
 
 func (h *HashTable) Set(key string, value any) error {
+	h.Lock()
+	defer h.Unlock()
 	hashedKey := h.hash(key)
 	idx, nextIdx := h.findNextMatchingKey(hashedKey, key)
 
@@ -56,6 +62,8 @@ func (h *HashTable) Set(key string, value any) error {
 }
 
 func (h *HashTable) Del(key string) {
+	h.Lock()
+	defer h.Unlock()
 	hashedKey := h.hash(key)
 
 	idx, _ := h.findNextMatchingKey(hashedKey, key)
